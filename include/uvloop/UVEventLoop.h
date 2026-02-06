@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "uvloop/EventSource.h"
+#include "uvloop/EventSourceAsync.h"
 #include "uvloop/EventSourceIO.h"
 #include "uvloop/EventSourceTime.h"
 
@@ -24,6 +25,7 @@ public:
     std::shared_ptr<EventSource> addExitEvent(EventCallback callback);
     std::shared_ptr<EventSource> addDeferEvent(TimeCallback callback);
     std::shared_ptr<EventSource> addPostEvent(EventCallback callback);
+    std::shared_ptr<EventSourceAsync> addAsyncEvent(EventCallback callback);
 
 private:
     std::shared_ptr<UVLoop> m_loop;

@@ -1,8 +1,10 @@
 #include <cerrno>
+#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <fcntl.h>
 #include <string>
+#include <thread>
 #include <unistd.h>
 
 #include "uvloop/IOEventFlag.h"
@@ -85,8 +87,22 @@ int main() {
     timer->setRepeatMs(200);
     timer->setEnabled(true);
 
+    // async 事件：从其他线程触发
+    int asyncCount = 0;
+    auto asyncEvent = loop.addAsyncEvent([&] {
+        std::printf("async fired %d\n", ++asyncCount);
+    });
+    std::thread t([asyncEvent] {
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        asyncEvent->send();
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        asyncEvent->send();
+    });
+
     std::puts("uvloop example running.");
     const bool ok = loop.exec();
+
+    t.join();
 
     ::close(readFd);
     ::close(writeFd);

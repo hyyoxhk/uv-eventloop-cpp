@@ -1,6 +1,7 @@
 #include "uvloop/UVEventLoop.h"
 
 #include "uvloop/UVLoop.h"
+#include "uvloop/UVSourceAsync.h"
 #include "uvloop/UVSourceDefer.h"
 #include "uvloop/UVSourceExit.h"
 #include "uvloop/UVSourceIO.h"
@@ -52,6 +53,11 @@ std::shared_ptr<EventSource> UVEventLoop::addDeferEvent(TimeCallback callback) {
 
 std::shared_ptr<EventSource> UVEventLoop::addPostEvent(EventCallback callback) {
     return std::make_shared<UVSourcePost>(m_loop, std::move(callback));
+}
+
+std::shared_ptr<EventSourceAsync>
+UVEventLoop::addAsyncEvent(EventCallback callback) {
+    return std::make_shared<UVSourceAsync>(m_loop, std::move(callback));
 }
 
 } // namespace uvloop

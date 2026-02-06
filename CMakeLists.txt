@@ -18,10 +18,12 @@ pkg_check_modules(LIBUV REQUIRED IMPORTED_TARGET libuv)
 
 add_library(uvloop
     src/EventSource.cpp
+    src/EventSourceAsync.cpp
     src/EventSourceIO.cpp
     src/EventSourceTime.cpp
     src/UVLoop.cpp
     src/UVSourceBase.cpp
+    src/UVSourceAsync.cpp
     src/UVSourceDefer.cpp
     src/UVSourceExit.cpp
     src/UVSourceIO.cpp
