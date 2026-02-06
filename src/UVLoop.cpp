@@ -43,14 +43,6 @@ void UVLoop::walkCloseCb(uv_handle_t *handle, void *arg) {
     uv_close(handle, [](uv_handle_t *h) { std::free(h); });
 }
 
-void UVLoop::post(std::function<void()> fn) {
-    {
-        std::lock_guard<std::mutex> lock(m_mutex);
-        m_posted.push(std::move(fn));
-    }
-    uv_async_send(&m_async);
-}
-
 void UVLoop::requestStop() {
     {
         std::lock_guard<std::mutex> lock(m_mutex);
@@ -61,29 +53,14 @@ void UVLoop::requestStop() {
 
 void UVLoop::asyncCb(uv_async_t *h) {
     auto *self = static_cast<UVLoop *>(h->data);
-    self->drainPosted();
-}
-
-void UVLoop::drainPosted() {
-    std::queue<std::function<void()>> q;
     bool stopping = false;
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
-        q.swap(m_posted);
-        stopping = m_stopping;
-        m_stopping = false;
+        std::lock_guard<std::mutex> lock(self->m_mutex);
+        stopping = self->m_stopping;
+        self->m_stopping = false;
     }
-
-    while (!q.empty()) {
-        auto fn = std::move(q.front());
-        q.pop();
-        if (fn) {
-            fn();
-        }
-    }
-
     if (stopping) {
-        uv_stop(&m_loop);
+        uv_stop(&self->m_loop);
     }
 }
 
