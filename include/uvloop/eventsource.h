@@ -15,7 +15,7 @@ public:
     EventSource(const EventSource &) = delete;
     EventSource &operator=(const EventSource &) = delete;
 
-    bool isEnabled() const noexcept { return enabled_.load(); }
+    bool isEnabled() const noexcept { return m_enabled.load(); }
 
     // For most sources: enables/starts the underlying handle.
     virtual void setEnabled(bool enabled) = 0;
@@ -23,8 +23,8 @@ public:
 protected:
     explicit EventSource(std::shared_ptr<UVLoop> loop);
 
-    std::shared_ptr<UVLoop> loop_;
-    std::atomic<bool> enabled_{false};
+    std::shared_ptr<UVLoop> m_loop;
+    std::atomic<bool> m_enabled{false};
 };
 
 using EventCallback = std::function<void()>;

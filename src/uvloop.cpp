@@ -6,25 +6,25 @@
 namespace uvloop {
 
 UVLoop::UVLoop() {
-    if (uv_loop_init(&loop_) != 0) {
+    if (uv_loop_init(&m_loop) != 0) {
         throw std::runtime_error("uv_loop_init failed");
     }
-    async_.data = this;
-    if (uv_async_init(&loop_, &async_, &UVLoop::asyncCb) != 0) {
-        uv_loop_close(&loop_);
+    m_async.data = this;
+    if (uv_async_init(&m_loop, &m_async, &UVLoop::asyncCb) != 0) {
+        uv_loop_close(&m_loop);
         throw std::runtime_error("uv_async_init failed");
     }
 }
 
 UVLoop::~UVLoop() {
     // Close and detach all handles.
-    uv_walk(&loop_, &UVLoop::walkCloseCb, this);
+    uv_walk(&m_loop, &UVLoop::walkCloseCb, this);
 
     // Keep running until all close callbacks complete.
-    while (uv_run(&loop_, UV_RUN_DEFAULT) != 0) {
+    while (uv_run(&m_loop, UV_RUN_DEFAULT) != 0) {
     }
 
-    uv_loop_close(&loop_);
+    uv_loop_close(&m_loop);
 }
 
 void UVLoop::walkCloseCb(uv_handle_t *handle, void *arg) {
@@ -35,7 +35,7 @@ void UVLoop::walkCloseCb(uv_handle_t *handle, void *arg) {
     // For other handles created by this library, we allocate with calloc and
     // thus can free them in the close callback.
     auto *self = static_cast<UVLoop *>(arg);
-    if (self && handle == reinterpret_cast<uv_handle_t *>(&self->async_)) {
+    if (self && handle == reinterpret_cast<uv_handle_t *>(&self->m_async)) {
         uv_close(handle, nullptr);
         return;
     }
@@ -45,18 +45,18 @@ void UVLoop::walkCloseCb(uv_handle_t *handle, void *arg) {
 
 void UVLoop::post(std::function<void()> fn) {
     {
-        std::lock_guard<std::mutex> lock(mutex_);
-        posted_.push(std::move(fn));
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_posted.push(std::move(fn));
     }
-    uv_async_send(&async_);
+    uv_async_send(&m_async);
 }
 
 void UVLoop::requestStop() {
     {
-        std::lock_guard<std::mutex> lock(mutex_);
-        stopping_ = true;
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_stopping = true;
     }
-    uv_async_send(&async_);
+    uv_async_send(&m_async);
 }
 
 void UVLoop::asyncCb(uv_async_t *h) {
@@ -68,10 +68,10 @@ void UVLoop::drainPosted() {
     std::queue<std::function<void()>> q;
     bool stopping = false;
     {
-        std::lock_guard<std::mutex> lock(mutex_);
-        q.swap(posted_);
-        stopping = stopping_;
-        stopping_ = false;
+        std::lock_guard<std::mutex> lock(m_mutex);
+        q.swap(m_posted);
+        stopping = m_stopping;
+        m_stopping = false;
     }
 
     while (!q.empty()) {
@@ -83,7 +83,7 @@ void UVLoop::drainPosted() {
     }
 
     if (stopping) {
-        uv_stop(&loop_);
+        uv_stop(&m_loop);
     }
 }
 

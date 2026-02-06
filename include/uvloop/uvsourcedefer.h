@@ -21,7 +21,7 @@ private:
     bool setup(uv_loop_t *loop);
     void reset();
 
-    TimeCallback callback_;
+    TimeCallback m_callback;
 };
 
 } // namespace uvloop

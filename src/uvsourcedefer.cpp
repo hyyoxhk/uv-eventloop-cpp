@@ -7,7 +7,7 @@
 namespace uvloop {
 
 UVSourceDefer::UVSourceDefer(std::shared_ptr<UVLoop> loop, TimeCallback callback)
-    : EventSource(std::move(loop)), callback_(std::move(callback)) {
+    : EventSource(std::move(loop)), m_callback(std::move(callback)) {
     setEnabled(true);
 }
 
@@ -18,12 +18,12 @@ bool UVSourceDefer::setup(uv_loop_t *loop) {
     if (!idle) {
         return false;
     }
-    handle_ = reinterpret_cast<uv_handle_t *>(idle);
-    handle_->data = this;
+    m_handle = reinterpret_cast<uv_handle_t *>(idle);
+    m_handle->data = this;
 
     if (int err = uv_idle_init(loop, idle); err < 0) {
         std::free(idle);
-        handle_ = nullptr;
+        m_handle = nullptr;
         return false;
     }
 
@@ -37,19 +37,19 @@ bool UVSourceDefer::setup(uv_loop_t *loop) {
 
 void UVSourceDefer::reset() {
     cleanup();
-    if (!setup(loop_->nativeHandle())) {
-        enabled_.store(false);
+    if (!setup(m_loop->nativeHandle())) {
+        m_enabled.store(false);
     }
 }
 
 void UVSourceDefer::setEnabled(bool enabled) {
     if (!enabled) {
-        enabled_.store(false);
+        m_enabled.store(false);
         cleanup();
         return;
     }
     if (!isEnabled()) {
-        enabled_.store(true);
+        m_enabled.store(true);
     }
     reset();
 }
@@ -61,8 +61,8 @@ void UVSourceDefer::idleCb(uv_idle_t *handle) {
     }
 
     bool keep = true;
-    if (self->callback_) {
-        keep = self->callback_();
+    if (self->m_callback) {
+        keep = self->m_callback();
     }
     if (!keep) {
         self->setEnabled(false);

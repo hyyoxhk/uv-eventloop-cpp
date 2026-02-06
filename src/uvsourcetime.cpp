@@ -7,28 +7,28 @@
 namespace uvloop {
 
 UVSourceTime::UVSourceTime(std::shared_ptr<UVLoop> loop, TimeCallback callback)
-    : EventSourceTime(std::move(loop)), callback_(std::move(callback)) {
+    : EventSourceTime(std::move(loop)), m_callback(std::move(callback)) {
     // Default disabled; caller can configure timeout/repeat then enable.
-    enabled_.store(false);
+    m_enabled.store(false);
 }
 
 UVSourceTime::~UVSourceTime() = default;
 
 void UVSourceTime::setTimeoutMs(uint64_t timeoutMs) {
-    if (timeoutMs_ == timeoutMs) {
+    if (m_timeoutMs == timeoutMs) {
         return;
     }
-    timeoutMs_ = timeoutMs;
+    m_timeoutMs = timeoutMs;
     if (isEnabled()) {
         reset();
     }
 }
 
 void UVSourceTime::setRepeatMs(uint64_t repeatMs) {
-    if (repeatMs_ == repeatMs) {
+    if (m_repeatMs == repeatMs) {
         return;
     }
-    repeatMs_ = repeatMs;
+    m_repeatMs = repeatMs;
     if (isEnabled()) {
         reset();
     }
@@ -39,16 +39,17 @@ bool UVSourceTime::setup(uv_loop_t *loop) {
     if (!timer) {
         return false;
     }
-    handle_ = reinterpret_cast<uv_handle_t *>(timer);
-    handle_->data = this;
+    m_handle = reinterpret_cast<uv_handle_t *>(timer);
+    m_handle->data = this;
 
     if (int err = uv_timer_init(loop, timer); err < 0) {
         std::free(timer);
-        handle_ = nullptr;
+        m_handle = nullptr;
         return false;
     }
 
-    if (int err = uv_timer_start(timer, &UVSourceTime::timerCb, timeoutMs_, repeatMs_);
+    if (int err =
+            uv_timer_start(timer, &UVSourceTime::timerCb, m_timeoutMs, m_repeatMs);
         err < 0) {
         cleanup();
         return false;
@@ -58,19 +59,19 @@ bool UVSourceTime::setup(uv_loop_t *loop) {
 
 void UVSourceTime::reset() {
     cleanup();
-    if (!setup(loop_->nativeHandle())) {
-        enabled_.store(false);
+    if (!setup(m_loop->nativeHandle())) {
+        m_enabled.store(false);
     }
 }
 
 void UVSourceTime::setEnabled(bool enabled) {
     if (!enabled) {
-        enabled_.store(false);
+        m_enabled.store(false);
         cleanup();
         return;
     }
     if (!isEnabled()) {
-        enabled_.store(true);
+        m_enabled.store(true);
     }
     reset();
 }
@@ -82,8 +83,8 @@ void UVSourceTime::timerCb(uv_timer_t *handle) {
     }
 
     bool keep = true;
-    if (self->callback_) {
-        keep = self->callback_();
+    if (self->m_callback) {
+        keep = self->m_callback();
     }
 
     if (!keep) {
@@ -92,8 +93,8 @@ void UVSourceTime::timerCb(uv_timer_t *handle) {
     }
 
     // For oneshot timers, libuv won't re-fire; re-arm to emulate "keep running".
-    if (self->repeatMs_ == 0 && self->isEnabled()) {
-        uv_timer_start(handle, &UVSourceTime::timerCb, self->timeoutMs_, 0);
+    if (self->m_repeatMs == 0 && self->isEnabled()) {
+        uv_timer_start(handle, &UVSourceTime::timerCb, self->m_timeoutMs, 0);
     }
 }
 

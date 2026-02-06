@@ -7,12 +7,12 @@ namespace uvloop {
 UVSourceBase::~UVSourceBase() { cleanup(); }
 
 void UVSourceBase::cleanup() {
-    if (!handle_) {
+    if (!m_handle) {
         return;
     }
 
-    auto *h = handle_;
-    handle_ = nullptr;
+    auto *h = m_handle;
+    m_handle = nullptr;
     h->data = nullptr;
 
     if (!uv_is_closing(h)) {

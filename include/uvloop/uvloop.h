@@ -1,7 +1,5 @@
 #pragma once
 
-#include <condition_variable>
-#include <cstdint>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -19,7 +17,7 @@ public:
     UVLoop(const UVLoop &) = delete;
     UVLoop &operator=(const UVLoop &) = delete;
 
-    uv_loop_t *nativeHandle() noexcept { return &loop_; }
+    uv_loop_t *nativeHandle() noexcept { return &m_loop; }
 
     // Execute a function in the loop thread soon.
     void post(std::function<void()> fn);
@@ -32,12 +30,12 @@ private:
     static void asyncCb(uv_async_t *h);
     void drainPosted();
 
-    uv_loop_t loop_{};
-    uv_async_t async_{};
+    uv_loop_t m_loop{};
+    uv_async_t m_async{};
 
-    std::mutex mutex_;
-    std::queue<std::function<void()>> posted_;
-    bool stopping_{false};
+    std::mutex m_mutex;
+    std::queue<std::function<void()>> m_posted;
+    bool m_stopping{false};
 };
 
 } // namespace uvloop

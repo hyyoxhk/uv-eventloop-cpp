@@ -2,7 +2,8 @@
 
 namespace uvloop {
 
-EventSource::EventSource(std::shared_ptr<UVLoop> loop) : loop_(std::move(loop)) {}
+EventSource::EventSource(std::shared_ptr<UVLoop> loop)
+    : m_loop(std::move(loop)) {}
 
 EventSource::~EventSource() = default;
 

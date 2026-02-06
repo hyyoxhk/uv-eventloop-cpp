@@ -1,9 +1,9 @@
 #include "uvloop/uvsourceio.h"
 
+#include "uvloop/ioeventflag.h"
 #include "uvloop/uvloop.h"
 
 #include <cstdlib>
-#include <stdexcept>
 
 namespace uvloop {
 
@@ -40,28 +40,28 @@ static int uvToIoFlags(int uvEvents, int status) {
 
 UVSourceIO::UVSourceIO(std::shared_ptr<UVLoop> loop, int fd, int flags,
                        IOCallback callback)
-    : EventSourceIO(std::move(loop)), fd_(fd), flags_(flags),
-      callback_(std::move(callback)) {
+    : EventSourceIO(std::move(loop)), m_fd(fd), m_flags(flags),
+      m_callback(std::move(callback)) {
     setEnabled(true);
 }
 
 UVSourceIO::~UVSourceIO() = default;
 
 void UVSourceIO::setFd(int fd) {
-    if (fd_ == fd) {
+    if (m_fd == fd) {
         return;
     }
-    fd_ = fd;
+    m_fd = fd;
     if (isEnabled()) {
         reset();
     }
 }
 
 void UVSourceIO::setEvents(int flags) {
-    if (flags_ == flags) {
+    if (m_flags == flags) {
         return;
     }
-    flags_ = flags;
+    m_flags = flags;
     if (isEnabled()) {
         reset();
     }
@@ -72,16 +72,16 @@ bool UVSourceIO::setup(uv_loop_t *loop) {
     if (!poll) {
         return false;
     }
-    handle_ = reinterpret_cast<uv_handle_t *>(poll);
-    handle_->data = this;
+    m_handle = reinterpret_cast<uv_handle_t *>(poll);
+    m_handle->data = this;
 
-    if (int err = uv_poll_init(loop, poll, fd_); err < 0) {
+    if (int err = uv_poll_init(loop, poll, m_fd); err < 0) {
         std::free(poll);
-        handle_ = nullptr;
+        m_handle = nullptr;
         return false;
     }
 
-    const int uvFlags = ioFlagsToUv(flags_);
+    const int uvFlags = ioFlagsToUv(m_flags);
     if (int err = uv_poll_start(poll, uvFlags, &UVSourceIO::pollCb); err < 0) {
         // poll is initialized, can close.
         cleanup();
@@ -93,20 +93,20 @@ bool UVSourceIO::setup(uv_loop_t *loop) {
 
 void UVSourceIO::reset() {
     cleanup();
-    if (!setup(loop_->nativeHandle())) {
-        enabled_.store(false);
+    if (!setup(m_loop->nativeHandle())) {
+        m_enabled.store(false);
     }
 }
 
 void UVSourceIO::setEnabled(bool enabled) {
     if (!enabled) {
-        enabled_.store(false);
+        m_enabled.store(false);
         cleanup();
         return;
     }
 
     if (!isEnabled()) {
-        enabled_.store(true);
+        m_enabled.store(true);
     }
     reset();
 }
@@ -117,9 +117,9 @@ void UVSourceIO::pollCb(uv_poll_t *handle, int status, int events) {
         return;
     }
 
-    self->revents_ = uvToIoFlags(events, status);
-    if (self->callback_) {
-        self->callback_(self->fd_, self->revents_);
+    self->m_revents = uvToIoFlags(events, status);
+    if (self->m_callback) {
+        self->m_callback(self->m_fd, self->m_revents);
     }
 }
 

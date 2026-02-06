@@ -15,7 +15,7 @@ public:
 
 protected:
     void cleanup();
-    uv_handle_t *handle_ = nullptr;
+    uv_handle_t *m_handle = nullptr;
 };
 
 } // namespace uvloop

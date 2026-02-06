@@ -5,7 +5,6 @@
 #include <uv.h>
 
 #include "uvloop/eventsourceio.h"
-#include "uvloop/ioeventflag.h"
 #include "uvloop/uvsourcebase.h"
 
 namespace uvloop {
@@ -15,13 +14,13 @@ public:
     UVSourceIO(std::shared_ptr<UVLoop> loop, int fd, int flags, IOCallback callback);
     ~UVSourceIO() override;
 
-    int fd() const override { return fd_; }
+    int fd() const override { return m_fd; }
     void setFd(int fd) override;
 
-    int events() const override { return flags_; }
+    int events() const override { return m_flags; }
     void setEvents(int flags) override;
 
-    int revents() const override { return revents_; }
+    int revents() const override { return m_revents; }
 
     void setEnabled(bool enabled) override;
 
@@ -30,10 +29,10 @@ private:
     bool setup(uv_loop_t *loop);
     void reset();
 
-    int fd_;
-    int flags_;
-    int revents_ = 0;
-    IOCallback callback_;
+    int m_fd;
+    int m_flags;
+    int m_revents = 0;
+    IOCallback m_callback;
 };
 
 } // namespace uvloop

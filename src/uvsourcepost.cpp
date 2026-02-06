@@ -7,7 +7,7 @@
 namespace uvloop {
 
 UVSourcePost::UVSourcePost(std::shared_ptr<UVLoop> loop, EventCallback callback)
-    : EventSource(std::move(loop)), callback_(std::move(callback)) {
+    : EventSource(std::move(loop)), m_callback(std::move(callback)) {
     setEnabled(true);
     post();
 }
@@ -19,12 +19,12 @@ bool UVSourcePost::setup(uv_loop_t *loop) {
     if (!async) {
         return false;
     }
-    handle_ = reinterpret_cast<uv_handle_t *>(async);
-    handle_->data = this;
+    m_handle = reinterpret_cast<uv_handle_t *>(async);
+    m_handle->data = this;
 
     if (int err = uv_async_init(loop, async, &UVSourcePost::asyncCb); err < 0) {
         std::free(async);
-        handle_ = nullptr;
+        m_handle = nullptr;
         return false;
     }
     return true;
@@ -32,23 +32,23 @@ bool UVSourcePost::setup(uv_loop_t *loop) {
 
 void UVSourcePost::setEnabled(bool enabled) {
     if (!enabled) {
-        enabled_.store(false);
+        m_enabled.store(false);
         cleanup();
         return;
     }
     if (!isEnabled()) {
-        enabled_.store(true);
+        m_enabled.store(true);
     }
-    if (!handle_ && !setup(loop_->nativeHandle())) {
-        enabled_.store(false);
+    if (!m_handle && !setup(m_loop->nativeHandle())) {
+        m_enabled.store(false);
     }
 }
 
 void UVSourcePost::post() {
-    if (!isEnabled() || !handle_) {
+    if (!isEnabled() || !m_handle) {
         return;
     }
-    uv_async_send(reinterpret_cast<uv_async_t *>(handle_));
+    uv_async_send(reinterpret_cast<uv_async_t *>(m_handle));
 }
 
 void UVSourcePost::asyncCb(uv_async_t *handle) {
@@ -58,9 +58,9 @@ void UVSourcePost::asyncCb(uv_async_t *handle) {
     }
 
     // One-shot by default.
-    self->enabled_.store(false);
-    if (self->callback_) {
-        self->callback_();
+    self->m_enabled.store(false);
+    if (self->m_callback) {
+        self->m_callback();
     }
     self->cleanup();
 }

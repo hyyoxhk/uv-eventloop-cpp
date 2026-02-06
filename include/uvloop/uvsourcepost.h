@@ -23,7 +23,7 @@ private:
     static void asyncCb(uv_async_t *handle);
     bool setup(uv_loop_t *loop);
 
-    EventCallback callback_;
+    EventCallback m_callback;
 };
 
 } // namespace uvloop
