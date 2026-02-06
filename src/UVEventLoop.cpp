@@ -1,11 +1,11 @@
-#include "uvloop/uveventloop.h"
+#include "uvloop/UVEventLoop.h"
 
-#include "uvloop/uvloop.h"
-#include "uvloop/uvsourcedefer.h"
-#include "uvloop/uvsourceexit.h"
-#include "uvloop/uvsourceio.h"
-#include "uvloop/uvsourcepost.h"
-#include "uvloop/uvsourcetime.h"
+#include "uvloop/UVLoop.h"
+#include "uvloop/UVSourceDefer.h"
+#include "uvloop/UVSourceExit.h"
+#include "uvloop/UVSourceIO.h"
+#include "uvloop/UVSourcePost.h"
+#include "uvloop/UVSourceTime.h"
 
 #include <uv.h>
 

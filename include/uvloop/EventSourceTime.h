@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "uvloop/eventsource.h"
+#include "uvloop/EventSource.h"
 
 namespace uvloop {
 

@@ -1,7 +1,7 @@
-#include "uvloop/uvsourceio.h"
+#include "uvloop/UVSourceIO.h"
 
-#include "uvloop/ioeventflag.h"
-#include "uvloop/uvloop.h"
+#include "uvloop/IOEventFlag.h"
+#include "uvloop/UVLoop.h"
 
 #include <cstdlib>
 

@@ -3,9 +3,9 @@
 #include <memory>
 #include <vector>
 
-#include "uvloop/eventsource.h"
-#include "uvloop/eventsourceio.h"
-#include "uvloop/eventsourcetime.h"
+#include "uvloop/EventSource.h"
+#include "uvloop/EventSourceIO.h"
+#include "uvloop/EventSourceTime.h"
 
 namespace uvloop {
 

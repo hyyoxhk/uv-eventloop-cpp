@@ -1,6 +1,6 @@
 #pragma once
 
-#include "uvloop/eventsource.h"
+#include "uvloop/EventSource.h"
 
 namespace uvloop {
 

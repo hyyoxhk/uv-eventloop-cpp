@@ -17,17 +17,17 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(LIBUV REQUIRED IMPORTED_TARGET libuv)
 
 add_library(uvloop
-    src/eventsource.cpp
-    src/eventsourceio.cpp
-    src/eventsourcetime.cpp
-    src/uvloop.cpp
-    src/uvsourcebase.cpp
-    src/uvsourcedefer.cpp
-    src/uvsourceexit.cpp
-    src/uvsourceio.cpp
-    src/uvsourcepost.cpp
-    src/uvsourcetime.cpp
-    src/uveventloop.cpp
+    src/EventSource.cpp
+    src/EventSourceIO.cpp
+    src/EventSourceTime.cpp
+    src/UVLoop.cpp
+    src/UVSourceBase.cpp
+    src/UVSourceDefer.cpp
+    src/UVSourceExit.cpp
+    src/UVSourceIO.cpp
+    src/UVSourcePost.cpp
+    src/UVSourceTime.cpp
+    src/UVEventLoop.cpp
 )
 
 target_include_directories(uvloop

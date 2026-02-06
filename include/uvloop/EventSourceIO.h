@@ -1,6 +1,6 @@
 #pragma once
 
-#include "uvloop/eventsource.h"
+#include "uvloop/EventSource.h"
 
 namespace uvloop {
 
@@ -12,11 +12,11 @@ public:
     virtual int fd() const = 0;
     virtual void setFd(int fd) = 0;
 
-    // Bitmask, see `ioeventflag.h`.
+    // Bitmask, see `IOEventFlag.h`.
     virtual int events() const = 0;
     virtual void setEvents(int flags) = 0;
 
-    // Bitmask, see `ioeventflag.h`.
+    // Bitmask, see `IOEventFlag.h`.
     virtual int revents() const = 0;
 };
 

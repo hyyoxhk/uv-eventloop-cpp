@@ -1,4 +1,4 @@
-#include "uvloop/uvsourceexit.h"
+#include "uvloop/UVSourceExit.h"
 
 namespace uvloop {
 

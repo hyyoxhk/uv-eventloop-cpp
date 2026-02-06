@@ -5,8 +5,8 @@
 #include <string>
 #include <unistd.h>
 
-#include "uvloop/ioeventflag.h"
-#include "uvloop/uveventloop.h"
+#include "uvloop/IOEventFlag.h"
+#include "uvloop/UVEventLoop.h"
 
 using namespace uvloop;
 
