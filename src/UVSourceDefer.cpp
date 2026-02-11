@@ -1,6 +1,6 @@
-#include "uvloop/UVSourceDefer.h"
+#include "UVSourceDefer.h"
 
-#include "uvloop/UVLoop.h"
+#include "UVLoop.h"
 
 #include <cstdlib>
 

@@ -4,8 +4,8 @@
 
 #include <uv.h>
 
-#include "uvloop/EventSourceIO.h"
-#include "uvloop/UVSourceBase.h"
+#include "EventSourceIO.h"
+#include "UVSourceBase.h"
 
 namespace uvloop {
 

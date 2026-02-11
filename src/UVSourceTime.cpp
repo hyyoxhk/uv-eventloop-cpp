@@ -1,6 +1,6 @@
-#include "uvloop/UVSourceTime.h"
+#include "UVSourceTime.h"
 
-#include "uvloop/UVLoop.h"
+#include "UVLoop.h"
 
 #include <cstdlib>
 

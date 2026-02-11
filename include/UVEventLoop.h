@@ -3,10 +3,10 @@
 #include <memory>
 #include <vector>
 
-#include "uvloop/EventSource.h"
-#include "uvloop/EventSourceAsync.h"
-#include "uvloop/EventSourceIO.h"
-#include "uvloop/EventSourceTime.h"
+#include "EventSource.h"
+#include "EventSourceAsync.h"
+#include "EventSourceIO.h"
+#include "EventSourceTime.h"
 
 namespace uvloop {
 

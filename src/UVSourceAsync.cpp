@@ -1,6 +1,6 @@
-#include "uvloop/UVSourceAsync.h"
+#include "UVSourceAsync.h"
 
-#include "uvloop/UVLoop.h"
+#include "UVLoop.h"
 
 #include <cstdlib>
 

@@ -1,6 +1,6 @@
-#include "uvloop/UVSourcePost.h"
+#include "UVSourcePost.h"
 
-#include "uvloop/UVLoop.h"
+#include "UVLoop.h"
 
 #include <cstdlib>
 

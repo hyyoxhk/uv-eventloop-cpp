@@ -7,8 +7,8 @@
 #include <thread>
 #include <unistd.h>
 
-#include "uvloop/IOEventFlag.h"
-#include "uvloop/UVEventLoop.h"
+#include "IOEventFlag.h"
+#include "UVEventLoop.h"
 
 using namespace uvloop;
 

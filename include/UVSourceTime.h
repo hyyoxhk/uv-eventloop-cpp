@@ -5,8 +5,8 @@
 
 #include <uv.h>
 
-#include "uvloop/EventSourceTime.h"
-#include "uvloop/UVSourceBase.h"
+#include "EventSourceTime.h"
+#include "UVSourceBase.h"
 
 namespace uvloop {
 
