@@ -9,6 +9,8 @@
 #include "UVSourceTime.h"
 #include "UVSourceTcpClient.h"
 #include "UVSourceTcpServer.h"
+#include "UVSourceUdpClient.h"
+#include "UVSourceUdpServer.h"
 
 #include <uv.h>
 
@@ -68,6 +70,14 @@ std::shared_ptr<EventSourceTcpServer> UVEventLoop::createTcpServer() {
 
 std::shared_ptr<EventSourceTcpClient> UVEventLoop::createTcpClient() {
     return std::make_shared<UVSourceTcpClient>(m_loop);
+}
+
+std::shared_ptr<EventSourceUdpServer> UVEventLoop::createUdpServer() {
+    return std::make_shared<UVSourceUdpServer>(m_loop);
+}
+
+std::shared_ptr<EventSourceUdpClient> UVEventLoop::createUdpClient() {
+    return std::make_shared<UVSourceUdpClient>(m_loop);
 }
 
 } // namespace uvloop

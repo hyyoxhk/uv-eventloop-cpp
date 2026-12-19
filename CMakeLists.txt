@@ -14,7 +14,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(UVLOOP_BUILD_EXAMPLE "Build uvloop example" ON)
 
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(LIBUV REQUIRED IMPORTED_TARGET libuv)
+pkg_check_modules(LIBUV REQUIRED IMPORTED_TARGET libuv>=1.27.0)
 
 add_library(uvloop
     src/EventSource.cpp
@@ -32,6 +32,9 @@ add_library(uvloop
     src/UVSourceTcpClient.cpp
     src/UVSourceTcpConnection.cpp
     src/UVSourceTcpServer.cpp
+    src/UVSourceUdpBase.cpp
+    src/UVSourceUdpClient.cpp
+    src/UVSourceUdpServer.cpp
     src/UVEventLoop.cpp
 )
 
@@ -62,6 +65,12 @@ if (UVLOOP_BUILD_EXAMPLE)
         example/tcp_client.cpp
     )
     target_link_libraries(uvloop_tcp_client PRIVATE uvloop)
+
+    add_executable(uvloop_udp_server example/udp_server.cpp)
+    target_link_libraries(uvloop_udp_server PRIVATE uvloop)
+
+    add_executable(uvloop_udp_client example/udp_client.cpp)
+    target_link_libraries(uvloop_udp_client PRIVATE uvloop)
 endif()
 
 if (CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
@@ -71,6 +80,11 @@ if (CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
         target_link_libraries(uvloop_tcp_test PRIVATE uvloop)
         add_test(NAME tcp COMMAND uvloop_tcp_test)
         set_tests_properties(tcp PROPERTIES TIMEOUT 10)
+
+        add_executable(uvloop_udp_test tests/udp.cpp)
+        target_link_libraries(uvloop_udp_test PRIVATE uvloop)
+        add_test(NAME udp COMMAND uvloop_udp_test)
+        set_tests_properties(udp PROPERTIES TIMEOUT 10)
     endif()
 endif()
 

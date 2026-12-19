@@ -30,6 +30,7 @@ protected:
 using EventCallback = std::function<void()>;
 using TimeCallback = std::function<bool()>; // return true to keep, false to stop
 using IOCallback = std::function<void(int fd, int revents)>;
+using UdpErrorCallback = std::function<void(int status)>;
 
 } // namespace uvloop
 

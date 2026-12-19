@@ -8,7 +8,7 @@ one-shot, and exit callbacks.
 ## Build and run the example
 
 You need a C++17 compiler, CMake 3.16 or later, pkg-config, and a libuv
-development package that provides `libuv.pc`. The example uses a POSIX
+development package (1.27.0 or later) that provides `libuv.pc`. The example uses a POSIX
 pipe. On Linux, run the following commands from the repository root.
 
 ```sh
@@ -80,6 +80,27 @@ After an explicit close or peer EOF, libuv finishes closing the handle
 before the loop delivers `setClosedCallback()`. Normal EOF does not trigger
 the error callback. See the [server](example/tcp_server.cpp) and
 [client](example/tcp_client.cpp) for the complete examples.
+
+## UDP server and client
+
+Start `./build/uvloop_udp_server` and run `./build/uvloop_udp_client` in
+another terminal. The [server](example/udp_server.cpp) echoes datagrams on
+`127.0.0.1:9001`. The [client](example/udp_client.cpp) waits up to three
+seconds for a reply.
+
+- Use `loop.createUdpServer()`, register `setDataCallback()`, then call
+  `bind(ip, port)`. For port `0`, use `server->port()` to get the assigned port.
+  The callback receives `(data, size, address, port)`. Reply with
+  `server->sendTo(address, port, data, size)`.
+- Use `loop.createUdpClient()`, register `setDataCallback()` for `(data, size)`,
+  then call `connect(ip, port)` and `send(data, size)`. UDP connect selects
+  the peer locally. It cannot confirm that a server is listening.
+
+Both endpoints accept numeric IPv4 and IPv6 addresses. Each callback receives
+one datagram, including empty datagrams. The buffer is valid during the
+callback. Sends copy the payload and return true when queued. Register
+`setErrorCallback()` for libuv errors. Use `close()` to stop and
+`setEnabled(true)` to reopen with the last successful configuration.
 
 ## License
 

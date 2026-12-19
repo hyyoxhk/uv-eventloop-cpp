@@ -9,6 +9,8 @@
 #include "EventSourceTime.h"
 #include "EventSourceTcpClient.h"
 #include "EventSourceTcpServer.h"
+#include "EventSourceUdpClient.h"
+#include "EventSourceUdpServer.h"
 
 namespace uvloop {
 
@@ -30,6 +32,8 @@ public:
     std::shared_ptr<EventSourceAsync> addAsyncEvent(EventCallback callback);
     std::shared_ptr<EventSourceTcpServer> createTcpServer();
     std::shared_ptr<EventSourceTcpClient> createTcpClient();
+    std::shared_ptr<EventSourceUdpServer> createUdpServer();
+    std::shared_ptr<EventSourceUdpClient> createUdpClient();
 
 private:
     std::shared_ptr<UVLoop> m_loop;

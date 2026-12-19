@@ -4,7 +4,7 @@ UVLoop 是基于 libuv 的 C++17 事件循环库。通过 `uvloop::UVEventLoop`�
 
 ## 构建并运行示例
 
-需要 C++17 编译器、CMake 3.16 或更高版本、pkg-config，以及提供 `libuv.pc` 的 libuv 开发包。示例使用 POSIX 管道，可在 Linux 上从仓库根目录运行：
+需要 C++17 编译器、CMake 3.16 或更高版本、pkg-config，以及提供 `libuv.pc` 的 libuv 1.27.0 或更高版本开发包。示例使用 POSIX 管道，可在 Linux 上从仓库根目录运行：
 
 ```sh
 cmake -S . -B build
@@ -54,6 +54,15 @@ int main() {
 连接建立后自动读取数据。`setDataCallback()` 注册的回调可能分多次收到一条消息，数据指针只在本次回调期间有效。`write(data, size)` 在返回前复制数据。
 
 服务端、客户端和每条连接都可以独立设置 `setErrorCallback()`。主动调用 `close()` 或收到对端的 EOF 后，事件循环在 libuv 完成句柄关闭时触发 `setClosedCallback()` 注册的回调。正常 EOF 不会触发错误回调。
+
+## UDP 服务端与客户端
+
+先运行 `./build/uvloop_udp_server`，再在另一个终端运行 `./build/uvloop_udp_client`。[服务端](example/udp_server.cpp) 在 `127.0.0.1:9001` 回显数据报，[客户端](example/udp_client.cpp) 最多等待 3 秒。
+
+- 用 `loop.createUdpServer()` 创建服务端，调用 `setDataCallback()` 注册回调，再调用 `bind(ip, port)`。传入端口 `0` 时，通过 `server->port()` 获取系统分配的端口。回调接收 `(data, size, address, port)`，可直接用 `server->sendTo(address, port, data, size)` 回复发送方。
+- 用 `loop.createUdpClient()` 创建客户端，调用 `setDataCallback()` 注册接收 `(data, size)` 的回调，再调用 `connect(ip, port)` 和 `send(data, size)`。UDP 的 `connect()` 在本地指定对端，无法确认服务端是否在监听。
+
+两端均支持 IPv4 和 IPv6 地址字符串。每次接收回调对应一条数据报，包括空数据报。数据指针仅在回调期间有效。发送时会复制数据，返回 `true` 表示已提交发送。通过 `setErrorCallback()` 接收 libuv 错误码。调用 `close()` 停止收发，调用 `setEnabled(true)` 可复用上次成功的配置。
 
 ## 许可证
 

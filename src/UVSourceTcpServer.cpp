@@ -1,6 +1,6 @@
 #include "UVSourceTcpServer.h"
 
-#include "TcpUtils.h"
+#include "SocketUtils.h"
 #include "UVLoop.h"
 #include "UVSourceTcpConnection.h"
 
@@ -24,9 +24,7 @@ bool UVSourceTcpServer::listen(const std::string &address, std::uint16_t port, i
     if (status == 0 && port == 0) {
         int length = sizeof(storage);
         status = uv_tcp_getsockname(tcp, addr, &length);
-        port = storage.ss_family == AF_INET
-                   ? ntohs(reinterpret_cast<sockaddr_in *>(&storage)->sin_port)
-                   : ntohs(reinterpret_cast<sockaddr_in6 *>(&storage)->sin6_port);
+        port = detail::addressPort(addr);
     }
     if (status < 0) {
         cleanup();
