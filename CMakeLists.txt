@@ -29,6 +29,9 @@ add_library(uvloop
     src/UVSourceIO.cpp
     src/UVSourcePost.cpp
     src/UVSourceTime.cpp
+    src/UVSourceTcpClient.cpp
+    src/UVSourceTcpConnection.cpp
+    src/UVSourceTcpServer.cpp
     src/UVEventLoop.cpp
 )
 
@@ -49,5 +52,25 @@ if (UVLOOP_BUILD_EXAMPLE)
         example/main.cpp
     )
     target_link_libraries(uvloop_example PRIVATE uvloop)
+
+    add_executable(uvloop_tcp_server
+        example/tcp_server.cpp
+    )
+    target_link_libraries(uvloop_tcp_server PRIVATE uvloop)
+
+    add_executable(uvloop_tcp_client
+        example/tcp_client.cpp
+    )
+    target_link_libraries(uvloop_tcp_client PRIVATE uvloop)
+endif()
+
+if (CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    include(CTest)
+    if (BUILD_TESTING)
+        add_executable(uvloop_tcp_test tests/tcp.cpp)
+        target_link_libraries(uvloop_tcp_test PRIVATE uvloop)
+        add_test(NAME tcp COMMAND uvloop_tcp_test)
+        set_tests_properties(tcp PROPERTIES TIMEOUT 10)
+    endif()
 endif()
 

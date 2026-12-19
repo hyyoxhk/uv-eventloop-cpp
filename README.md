@@ -50,6 +50,37 @@ int main() {
 }
 ```
 
+## TCP server and client
+
+Run `./build/uvloop_tcp_server` and then `./build/uvloop_tcp_client` in
+another terminal. The examples use `127.0.0.1:9000`. Run
+`ctest --test-dir build --output-on-failure` to check the TCP lifecycle.
+
+The factories return `std::shared_ptr<EventSourceTcpServer>` and
+`std::shared_ptr<EventSourceTcpClient>`. Use both on the loop thread.
+Numeric IPv4 and IPv6 addresses are supported.
+
+- Call `server->setNewConnectionCallback(...)` before `listen(ip, port)`.
+  Pass port `0` and use `server->port()` to get a system-assigned port.
+  Keep a shared pointer to each accepted connection you want to use.
+- Register `client->setConnectedCallback(...)` before `connect(ip, port)`.
+  A true return value means the attempt started. `client->connection()`
+  is null until connected and again after closing. You can retry from
+  the client's error callback.
+- Call `setEnabled(false)` to close a server or client. Calling
+  `setEnabled(true)` reuses its last configuration. A closed connection
+  itself cannot be reopened.
+
+Each `EventSourceTcpConnection` reads automatically. The buffer passed to
+`setDataCallback()` is valid only during the callback. A message may arrive
+in several chunks. `write(data, size)` copies the data before returning.
+
+Use `setErrorCallback()` on the server, client or individual connection.
+After an explicit close or peer EOF, libuv finishes closing the handle
+before the loop delivers `setClosedCallback()`. Normal EOF does not trigger
+the error callback. See the [server](example/tcp_server.cpp) and
+[client](example/tcp_client.cpp) for the complete examples.
+
 ## License
 
 UVLoop is available under the [MIT License](LICENSE).

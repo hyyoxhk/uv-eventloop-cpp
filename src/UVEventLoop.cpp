@@ -7,6 +7,8 @@
 #include "UVSourceIO.h"
 #include "UVSourcePost.h"
 #include "UVSourceTime.h"
+#include "UVSourceTcpClient.h"
+#include "UVSourceTcpServer.h"
 
 #include <uv.h>
 
@@ -58,6 +60,14 @@ std::shared_ptr<EventSource> UVEventLoop::addPostEvent(EventCallback callback) {
 std::shared_ptr<EventSourceAsync>
 UVEventLoop::addAsyncEvent(EventCallback callback) {
     return std::make_shared<UVSourceAsync>(m_loop, std::move(callback));
+}
+
+std::shared_ptr<EventSourceTcpServer> UVEventLoop::createTcpServer() {
+    return std::make_shared<UVSourceTcpServer>(m_loop);
+}
+
+std::shared_ptr<EventSourceTcpClient> UVEventLoop::createTcpClient() {
+    return std::make_shared<UVSourceTcpClient>(m_loop);
 }
 
 } // namespace uvloop

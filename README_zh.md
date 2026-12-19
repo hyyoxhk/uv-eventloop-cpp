@@ -41,6 +41,20 @@ int main() {
 }
 ```
 
+## TCP 服务端与客户端
+
+先运行 `./build/uvloop_tcp_server`，再在另一个终端运行 `./build/uvloop_tcp_client`。两个程序使用 `127.0.0.1:9000`。运行 `ctest --test-dir build --output-on-failure` 可验证 TCP 连接的生命周期。
+
+`createTcpServer()` 和 `createTcpClient()` 分别返回 `std::shared_ptr<EventSourceTcpServer>` 和 `std::shared_ptr<EventSourceTcpClient>`。请在事件循环线程上操作，地址使用 IPv4 或 IPv6 地址字符串。
+
+- [服务端](example/tcp_server.cpp) 先调用 `setNewConnectionCallback()` 注册回调，再调用 `listen(ip, port)`。传入端口 `0` 时，通过 `port()` 获取系统分配的端口。每条需要继续使用的连接都要保存对应的智能指针。
+- [客户端](example/tcp_client.cpp) 先调用 `setConnectedCallback()` 注册回调，再调用 `connect(ip, port)`。返回 `true` 表示已发起连接。连接成功前和关闭后，`connection()` 均返回空指针。连接失败时可在客户端的错误回调中直接重试。
+- 对服务端或客户端调用 `setEnabled(false)` 会关闭当前监听或连接，调用 `setEnabled(true)` 可复用上次配置。已经关闭的单条连接无法重新启用。
+
+连接建立后自动读取数据。`setDataCallback()` 注册的回调可能分多次收到一条消息，数据指针只在本次回调期间有效。`write(data, size)` 在返回前复制数据。
+
+服务端、客户端和每条连接都可以独立设置 `setErrorCallback()`。主动调用 `close()` 或收到对端的 EOF 后，事件循环在 libuv 完成句柄关闭时触发 `setClosedCallback()` 注册的回调。正常 EOF 不会触发错误回调。
+
 ## 许可证
 
 本项目采用 [MIT 许可证](LICENSE)。
